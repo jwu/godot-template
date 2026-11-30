@@ -1,10 +1,11 @@
 # 开发工作流
 
-## 初始化
+## 日常开发
 
-1. 按 [README](README.md#快速开始) 准备工具，在仓库根目录运行 `just init`。它会检查命令与 hooks 的可执行权限，并在 Git 尚未配置 hooks 路径时启用 `.githooks/`。
-2. 运行 `just import` 建立资源和脚本类缓存，或用 Godot 编辑器打开 `game/project.godot`。
-3. 运行 `just play` 启动项目。附加参数会传给 Godot，例如 `just play --headless --quit-after 5`。
+1. **初始化。** 按 [README](README.md#环境准备) 准备工具，运行 `just init` 和 `just import`。Git 尚未配置 hooks 路径时，`just init` 启用 `.githooks/`。
+2. **修改。** 查阅相关 [工程文档](docs/index.md)，按 [协作规则](AGENTS.md) 修改代码、场景或资产。提交脚本时带上对应的 `.uid`。
+3. **验证。** 用 `just play` 启动入口场景，用 `just lab playtest <场景名>` 验证专项体验，用 `just check unit` 跑单测。[体验测试](README.md#体验测试playtest)
+4. **提交。** 暂存改动后运行 `just check affected`。提交时，Git hooks 执行 `just check pre-commit` 和提交消息校验。[提交规范](specs/commit.md)
 
 工具支持根目录的本地 `.env`，进程环境优先。可用 `GODOT_BIN` 指定 Godot 命令名或可执行文件绝对路径。
 
@@ -20,17 +21,17 @@ just lab window                                   # 有窗口地运行单测
 just check all                                    # 格式、lint 和单测
 ```
 
-单测运行器会刷新 Godot 导入缓存。测试放在 `game/tests/unit/`，报告生成在 `game/reports/`。脚本与对应的 `.uid` 文件一起提交。[编码规范](rules/coding.md#单元测试)
+单测运行器会刷新 Godot 导入缓存。测试放在 `game/tests/unit/`，报告生成在 `game/reports/`。脚本与对应的 `.uid` 文件一起提交。[编码规范](specs/coding.md#单元测试)
 
-需要观察视觉或操作手感时，在 `game/playtests/` 添加独立的 `<场景名>_playtest.tscn`，再用 `just lab playtest <场景名>` 运行。体验场景可以独立打开和退出。
+用 `just play --headless --quit-after 5` 无窗口启动入口场景。视觉表现和操作手感通过 [Playtest](README.md#体验测试playtest) 验收。
 
 ## 按变更运行检查
 
-暂存改动后运行 `just check affected`。加 `--dry-run` 可查看命令及触发路径。映射规则维护在 [check-radius.json](check-radius.json)。[检查影响范围配置规范](rules/check-radius.md)
+暂存改动后运行 `just check affected`。加 `--dry-run` 可查看命令及触发路径。映射规则维护在 [check-radius.json](check-radius.json)。[检查影响范围配置规范](specs/check-radius.md)
 
 在 CI 中将 `GODOT_CHECK_BASE` 设为可解析的基准提交。选查基准与 `HEAD` 之间的路径。PR 可使用目标分支与当前分支的共同祖先，分支推送可使用推送前的提交。
 
-提交前 hook 根据暂存路径选查工作区中的格式与 lint。存在部分暂存时，使用干净检出验证准备交付的版本。提交消息由 Cocogitto 校验，使用 Conventional Commits，描述用中文。经授权的 PR 使用仓库的目标分支与工单约定。[工单与 PR](rules/delivery.md)
+提交前 hook 根据暂存路径选查工作区中的格式与 lint。存在部分暂存时，使用干净检出验证准备交付的版本。准备 PR 时，按规范整理差异和验收证据，并核对目标分支。[工单规范](specs/tickets.md) · [PR 提交规范](specs/pr.md)
 
 ## Worktree
 

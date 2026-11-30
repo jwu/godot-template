@@ -1,32 +1,87 @@
 # AGENTS.md
 
-本仓库是可用于启动新游戏的 Godot 4.7 骨架，默认使用中文协作。修改前先读 [开发工作流](WORKFLOW.md)。
+本仓库是可用于启动新游戏的 Godot 4.7 骨架。项目默认使用中文协作。
 
-## 入口
+## 快速上手
 
-- [Godot 工程](game/project.godot) · [启动场景](game/scenes/main.tscn)
-- [快速开始](README.md) · [工程文档索引](docs/index.md)
-- [开发命令](justfile) · [子 Agent 协作规范](rules/subagents.md)
+### 入口
 
-## 技术栈和目录
+- [Godot 工程](game/project.godot) · [入口场景](game/scenes/main.tscn)
+- [项目简介](README.md) · [工程文档索引](docs/index.md)
+- [开发命令入口](justfile) · [开发工作流](WORKFLOW.md)
 
-- 静态类型 GDScript、Mobile 渲染、Jolt 3D 物理、gdUnit4 6.0.0。
-- 设计视口为 1280×720，启动场景按屏幕缩放配置窗口。
-- `game/scenes/` 放启动场景。玩法资产按职责放在 `game/assets/`、`game/entities/`、`game/levels/`、`game/shared/` 和 `game/systems/`。
-- `game/playtests/` 放独立体验场景，`game/tests/unit/` 放单测，`game/tools/` 放由 Godot 执行的开发工具。第三方 Godot 插件放在 `game/addons/`。
-- `just/` 放 Just 分组，`scripts/` 放仓库级工具，`.githooks/` 放提交检查。Pi 角色在 `.pi/agents/`，开发模式在 `.agents/skills/godot-mode/`。
+### 常用命令
 
-## 编辑与验证
+在仓库根目录运行。
 
-- 编辑场景前读取现有节点和脚本。场景与同名脚本同目录。按 [GDScript 规范](rules/coding.md) 使用静态类型和中文注释，保留脚本的 `.uid`。
-- 命名美术资产遵循 [资产规范](rules/assets.md)。修改检查映射时遵循 [选查规范](rules/check-radius.md)。
-- 用 `just check unit` 验证核心行为，用 `just lab playtest <场景名>` 验证视觉和手感。暂存后可用 `just check affected` 复核相关检查。
-- 查玩法语义时从 [工程词汇](CONTEXT.md) 和相关架构决策开始。术语使用「中文（English）」格式。Markdown 嵌套列表用四空格缩进，目录用行内代码引用。
-- Godot API 优先查本地 `~/docs/godot-docs/`，涉及引擎内部行为时查 `~/src/godot@godotengine/`。
+| 命令 | 用途 |
+| --- | --- |
+| `just init` | 首次检出后检查工具并启用 Git hooks。 |
+| `just import` | 建立 Godot 资源和脚本类缓存。 |
+| `just play` | 启动游戏并加载入口场景。 |
+| `just check unit` | 无窗口运行单测。 |
+| `just check affected` | 按暂存改动运行受影响的检查。加 `--dry-run` 可预览。 |
 
-## 协作与提交
+运行 `just` 查看命令列表，用 `just help <分组> <命令>` 查看用法。
 
-- 工单使用 GitHub Issues，标题与正文默认用中文。[Issue tracker](docs/agents/issue-tracker.md) · [Triage labels](docs/agents/triage-labels.md)
-- Git 提交使用 `type(scope): 中文描述`。完成 Issue 时在直接交付的提交或 PR 中写对应的 `Closes #N`，逐行列出。按实际合入方式选择关闭位置。
-- 经用户授权后执行提交、推送、发布工单或修改远程状态。删除文件、大规模移动或覆盖、新增目录体系、批量重构、安装 Godot 插件和修改 `game/project.godot` 或 `game/.godot/` 前先确认。
-- 保留 `rules/` 的目录结构。按 [工单与 PR](rules/delivery.md) 记录验收与交付。
+## 技术栈
+
+- Godot 4.7、静态类型 GDScript、Mobile 渲染、Jolt 3D 物理、gdUnit4 6.0.0。
+- 设计视口为 1280×720，入口场景按屏幕缩放配置窗口。
+- `just` 1.58+ 统一开发命令，仓库级脚本使用 Bash 和 Python 3。
+- `gdscript-formatter` 用于格式检查和 lint，Cocogitto（`cog`）用于校验提交消息。
+
+## 目录结构
+
+```text
+.
+├── .agents/skills/godot-mode/  # Pi 开发模式
+├── .githooks/                 # 提交前检查和提交消息校验
+├── .pi/agents/                # 子 Agent 角色
+├── docs/                      # 工程文档、词汇表和架构决策
+├── game/                      # Godot 工程
+│   ├── addons/                # 第三方插件
+│   ├── assets/                # 正式美术、音频和特效资源
+│   ├── entities/              # 实体场景、脚本、配置和占位资源
+│   ├── levels/                # 关卡及其专用资源
+│   ├── playtests/             # 体验验证和调参场景
+│   ├── scenes/                # 启动及入口场景
+│   ├── shared/                # 跨功能复用的代码和资源
+│   ├── systems/               # 跨实体的游戏系统
+│   ├── tests/unit/            # Godot 单元测试
+│   └── tools/                 # 由 Godot 运行的开发工具
+├── just/                      # Just 分组配方和命令帮助
+├── scripts/                   # 仓库级开发工具
+├── specs/                     # 编码、资产、检查范围和交付规范
+└── check-radius.json          # 变更路径与检查命令的映射
+```
+
+## 工作流程
+
+修改前先读 [开发工作流](WORKFLOW.md)。核心行为按单测规范验证，视觉表现和操作手感通过 Playtest 验收。
+
+## 协作规则
+
+委派任务时，按 [子 Agent 协作规范](specs/subagents.md) 选择角色、交接与评审。工单使用 GitHub Issues，标题与正文默认用中文。[工单规范](specs/tickets.md)
+
+### 编辑与创建
+
+- 修改 GDScript 或新增场景前阅读 [编码规范](specs/coding.md)。编辑场景前读取现有节点和脚本。场景及其同名脚本放在同一目录。
+- 编写、修改或评审单测时遵守 [单元测试规范](specs/coding.md#单元测试)。
+- 涉及美术、音频或占位资源时阅读 [资产规范](specs/assets.md)。修改检查映射时遵循 [检查影响范围配置规范](specs/check-radius.md)。
+- 保留 `specs/` 的目录结构。删除文件、大规模移动或覆盖、新增目录体系、批量重构、安装 Godot 插件和修改 `game/project.godot` 或 `game/.godot/` 前先确认。
+
+### 搜索
+
+- **工程术语和功能行为**。从 [工程文档索引](docs/index.md)、[工程词汇表](docs/glossary.md) 和 [项目上下文](CONTEXT.md) 定位术语和入口。涉及工程选择时查相关 [架构决策](docs/adr/)。
+- **代码和场景**。从 `game/scenes/` 的入口沿场景引用和脚本查找。跨实体行为从 `game/systems/` 查找，再核对 `game/tests/unit/` 的断言。
+- **开发命令和规范**。从 [WORKFLOW.md](WORKFLOW.md) 查用法，从 `justfile` 和 `just/` 查实现，从 `specs/` 查约定。
+- **Godot API**。优先查本地 `~/docs/godot-docs/`。涉及引擎内部行为时查 `~/src/godot@godotengine/`。
+
+### 提交
+
+暂存改动后运行 `just check affected`。完成 Issue 时，在直接交付的提交或 PR 中逐行填写对应的 `Closes #N`。经用户授权后执行提交、推送、发布工单或修改远程状态。[提交规范](specs/commit.md) · [PR 提交规范](specs/pr.md)
+
+### 本地产物
+
+Godot 的 `.godot/` 缓存保留在本机。提交工程脚本时保留对应的 `.uid` 文件，以维持资源身份。
