@@ -2,7 +2,10 @@
 # AI
 # ----------------------------------------------------------------------
 
-.agents/skills/
+.agents/skills/*
+!.agents/skills/godot-mode/
+/.env
+/tickets/
 
 # ----------------------------------------------------------------------
 # Godot 4+
@@ -49,8 +52,8 @@ desktop.ini
 *.dll
 *.pdb
 
-# GDScript transient files
-*.uid
+# 忽略第三方插件生成的 UID，项目脚本的 UID 随源码提交。
+/game/addons/gdUnit4/**/*.uid
 
 # gdUnit4 test reports
 reports/

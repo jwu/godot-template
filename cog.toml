@@ -1,4 +1,4 @@
-# Cocogitto configuration for godot-playground
+# Cocogitto configuration for Godot Template
 # Conventional Commits 校验 + 自动 changelog
 
 from_latest_tag = false

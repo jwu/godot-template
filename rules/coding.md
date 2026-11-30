@@ -810,6 +810,12 @@ var _speed = 300.0
 
 - **理由**：统一的声明顺序使类的元信息一目了然，便于快速判断类的用途和继承关系。
 
+## 单元测试
+
+- 单测放在 `game/tests/unit/`，文件命名为 `<被测对象>_test.gd`，继承 `GdUnitTestSuite`。
+- 按一个行为组织每个用例，验证可观察的结果。场景实例用 `auto_free()` 登记清理。
+- 用 `just check unit` 无窗口运行测试。依赖窗口输入的用例用 `just lab window` 验证。视觉、手感与节奏由体验场景验收。
+
 ## 参考样例（Example）
 
 ```gdscript

@@ -1,0 +1,29 @@
+[
+  {
+    "checks": [
+      "just check fmt",
+      "just check lint"
+    ],
+    "files": [
+      "!game/.godot/**",
+      "!game/addons/**",
+      "!game/reports/**",
+      "game/**/*.gd",
+      "just/check/mod.just",
+      "justfile"
+    ]
+  },
+  {
+    "checks": [
+      "just check unit"
+    ],
+    "files": [
+      "!game/.godot/**",
+      "!game/**/*.md",
+      "!game/reports/**",
+      "game/",
+      "just/check/mod.just",
+      "scripts/run-gdunit.sh"
+    ]
+  }
+]

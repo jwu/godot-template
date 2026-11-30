@@ -1,31 +1,47 @@
-工作流约定
+# 开发工作流
 
-## 工程约定
+## 初始化
 
-- 每个测试场景是独立的，可从 `main_menu.tscn` 导航进入，也可单独启动
-- 每个测试场景必须包含返回主菜单的"Back"按钮
-- 场景与脚本一一对应：`game/scenes/foo.tscn` → `game/scripts/foo.gd`
+1. 按 [README](README.md#快速开始) 准备工具，在仓库根目录运行 `just init`。它会检查命令与 hooks 的可执行权限，并在 Git 尚未配置 hooks 路径时启用 `.githooks/`。
+2. 运行 `just import` 建立资源和脚本类缓存，或用 Godot 编辑器打开 `game/project.godot`。
+3. 运行 `just play` 启动项目。附加参数会传给 Godot，例如 `just play --headless --quit-after 5`。
 
-## 新增测试场景
+工具支持根目录的本地 `.env`，进程环境优先。可用 `GODOT_BIN` 指定 Godot 命令名或可执行文件绝对路径。
 
-1. 创建 `game/scenes/your_test.tscn` 和 `game/scripts/your_test.gd`
-2. 在 `game/scenes/main_menu.tscn` 的 VBoxContainer 中添加按钮
-3. 在 `game/scripts/main_menu.gd` 的 `_ready()` 中连接按钮信号，加载新场景
-4. 新场景中添加返回按钮，连接 `get_tree().change_scene_to_file("res://scenes/main_menu.tscn")`
+## 检查与单测
 
-## 以下操作需要确认
+```sh
+just fmt                                          # 格式化项目 GDScript
+just check fmt                                    # 检查格式
+just check lint                                   # 检查代码风格
+just check unit                                   # 无窗口运行全部单测
+just check unit game/tests/unit/main_test.gd      # 执行单个套件
+just lab window                                   # 有窗口地运行单测
+just check all                                    # 格式、lint 和单测
+```
 
-- 全量重构
-- 删除文件
-- 安装/添加插件
-- 修改 `game/project.godot`
-- 修改 `game/.godot/` 下的文件
-- 执行 `git push`
+单测运行器会刷新 Godot 导入缓存。测试放在 `game/tests/unit/`，报告生成在 `game/reports/`。脚本与对应的 `.uid` 文件一起提交。[编码规范](rules/coding.md#单元测试)
 
-## 常见错误与纠正
+需要观察视觉或操作手感时，在 `game/playtests/` 添加独立的 `<场景名>_playtest.tscn`，再用 `just lab playtest <场景名>` 运行。体验场景可以独立打开和退出。
 
-| 场景 | 错误做法 | 正确做法 |
-|------|---------|---------|
-| Retina 屏窗口太小 | 在 `game/project.godot` 中写死 viewport 值 | 用 `DisplayServer.screen_get_max_scale()` 动态适配（见 `game/scripts/main_menu.gd`） |
-| 场景连接 | 手动改 `.tscn` 的 uid | 在编辑器中操作，或用脚本中的 `load()` 方法 |
-| 添加按钮 | 只写脚本不写场景节点 | 脚本和场景节点要同步修改 |
+## 按变更运行检查
+
+暂存改动后运行 `just check affected`。加 `--dry-run` 可查看命令及触发路径。映射规则维护在 [check-radius.json](check-radius.json)。[检查影响范围配置规范](rules/check-radius.md)
+
+在 CI 中将 `GODOT_CHECK_BASE` 设为可解析的基准提交。选查基准与 `HEAD` 之间的路径。PR 可使用目标分支与当前分支的共同祖先，分支推送可使用推送前的提交。
+
+提交前 hook 根据暂存路径选查工作区中的格式与 lint。存在部分暂存时，使用干净检出验证准备交付的版本。提交消息由 Cocogitto 校验，使用 Conventional Commits，描述用中文。经授权的 PR 使用仓库的目标分支与工单约定。[工单与 PR](rules/delivery.md)
+
+## Worktree
+
+```sh
+just wt add <name> [branch]
+just wt list
+just wt path <name>
+just wt test <name> [suite]
+just wt remove <name>
+```
+
+默认将检出放在主检出旁的 `<主检出名称>-worktrees/`，可通过 `GODOT_WORKTREE_DIR` 改写。相对路径以运行命令的检出根目录为准。省略分支名时使用 `<name>`，分支尚未存在时从当前 `HEAD` 创建。创建后会在新检出运行 `just init`。
+
+`just wt remove` 要求检出无改动、未锁定，且 detached HEAD 提交在移除后仍有引用。命令会保留分支。移除前备份有用的存档、测试报告和其他 Git 忽略文件。
