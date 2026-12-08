@@ -60,6 +60,7 @@
       "just/**/*.py",
       "justfile",
       "scripts/**/*.py",
+      "scripts/comparison_labels/",
       "scripts/punctuation_exceptions.json",
       "specs/writing/punctuation.md"
     ]

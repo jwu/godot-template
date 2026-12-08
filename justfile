@@ -1,6 +1,6 @@
 set shell := ["bash", "-eu", "-c"]
 set positional-arguments
-set dotenv-command := "if [ -f .env ] && [ -r .env ]; then cat .env; fi"
+set dotenv-load
 
 # GDScript 检查、标点、工具回归、单测和按变更选查。
 mod check 'just/check'

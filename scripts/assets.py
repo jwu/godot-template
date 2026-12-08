@@ -8,11 +8,13 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
 import tempfile
 import unicodedata
+from contextlib import contextmanager
 from dataclasses import dataclass
 
 
@@ -204,6 +206,16 @@ def write_plan(lock, previous, sources, stage, checkout):
     return changes
 
 
+@contextmanager
+def defer_interrupt():
+    # Let each filesystem change enter the rollback log before handling Ctrl-C.
+    previous = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT})
+    try:
+        yield
+    finally:
+        signal.pthread_sigmask(signal.SIG_SETMASK, previous)
+
+
 def apply_plan(changes, stage):
     created_dirs = []
     applied = []
@@ -214,8 +226,9 @@ def apply_plan(changes, stage):
                 if ASSETS not in parent.parents:
                     continue
                 try:
-                    parent.mkdir()
-                    created_dirs.append(parent)
+                    with defer_interrupt():
+                        parent.mkdir()
+                        created_dirs.append(parent)
                 except FileExistsError:
                     if not stat.S_ISDIR(parent.lstat().st_mode):
                         raise AssetError(f"目标上级路径须为普通目录：{parent}")
@@ -224,11 +237,14 @@ def apply_plan(changes, stage):
                 os.link(destination, backup, follow_symlinks=False)
                 if regular_file(stage, backup.name) is None or file_hash(backup) != expected:
                     raise AssetError(f"准备写入期间本地文件发生了变化：{target}")
-                os.replace(source, destination)
             else:
                 backup = None
-                os.link(source, destination)
-            applied.append((destination, backup))
+            with defer_interrupt():
+                if backup is None:
+                    os.link(source, destination)
+                else:
+                    os.replace(source, destination)
+                applied.append((destination, backup))
     except (OSError, AssetError, KeyboardInterrupt) as original_error:
         try:
             for destination, backup in reversed(applied):

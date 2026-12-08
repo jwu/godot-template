@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -168,6 +169,29 @@ class AssetsTest(unittest.TestCase):
         plan = [("old", sources[0], sha256(b"old")), ("nested/new", sources[1], None), ("missing", sources[2], None)]
         with patch.object(assets, "ASSETS", self.local), self.assertRaises(FileNotFoundError):
             assets.apply_plan(plan, stage)
+        self.assertEqual(target.read_bytes(), b"old")
+        self.assertFalse((self.local / "nested").exists())
+
+
+    def test_ctrl_c_after_replacement_restores_complete_previous_state(self):
+        stage = self.local / ".stage"
+        stage.mkdir()
+        target = self.local / "old"
+        target.write_bytes(b"old")
+        first, second = stage / "create", stage / "replace"
+        first.write_bytes(b"created")
+        second.write_bytes(b"new")
+        replace = os.replace
+
+        def replace_then_interrupt(source, destination):
+            replace(source, destination)
+            if source == second:
+                os.kill(os.getpid(), signal.SIGINT)
+
+        plan = [("nested/new", first, None), ("old", second, sha256(b"old"))]
+        with patch.object(assets, "ASSETS", self.local), patch.object(os, "replace", replace_then_interrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                assets.apply_plan(plan, stage)
         self.assertEqual(target.read_bytes(), b"old")
         self.assertFalse((self.local / "nested").exists())
 
