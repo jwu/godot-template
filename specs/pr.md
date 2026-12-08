@@ -57,6 +57,8 @@ WHY 写目标和原因，HOW 写做法与可见行为，WHAT 按新增、改动�
 
 核对授权、远端仓库、源分支、目标分支、当前 `headRefOid`、评审、检查及当前版本的适用验收。无适用 CI 时，以候选检出执行相应选查并保存结果。草稿转正式前核对操作授权与快照，转正后读回可合入状态与检查结果。合并前重读快照，候选 SHA 与授权一致时用 `gh pr merge <PR-URL> --match-head-commit <完整候选SHA>`，合并策略按目标分支适用规则选用。[版本绑定](authorization.md#版本绑定)、[合入流程](../workflows/merge.md)
 
+适用人工验收时，当前 `headRefOid` 的最新有效 G6 记录须为「通过」，且验收人须按 PR 正文完成并确认全部强制验收项。验收人可用一条总结果概括已确认的全部验收项。[合入核对 G6](comments.md#合入核对-g6)
+
 ### 合入快照
 
 保存 PR URL、源与目标分支、`headRefOid`、`baseRefOid`、草稿和可合入状态、适用检查、评审结论、正文所列验收版本及适用的 G6 评论。可用 `gh pr view <PR-URL> --json url,headRefName,baseRefName,headRefOid,baseRefOid,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,body,comments` 读回。合并前重读并核对差异。目标分支提交变化时，按新比较基准核对受影响的检查和验收。

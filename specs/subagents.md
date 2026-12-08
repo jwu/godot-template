@@ -29,6 +29,12 @@
 - 对可能长时间运行的检查、Godot 和网络命令设置超时。超时后回报实际命令、时限及已得输出，核对残留进程后判断能否修复并重试。
 - 按独立范围分配并行任务。同一文件交给一位 Agent，依赖前一项结果的任务顺序执行。需要独立修改时，用各自的 worktree。[Worktree 用法](../workflows/worktree.md)
 
+### 工单角色的思考等级
+
+`ticket` 默认以 `high` 启动。L2 和需要多条交付 PR 或多个实施步骤的 L1 用 `xhigh`，L0 和其余 L1 用 `high`。[复杂度等级](tickets.md#复杂度等级)
+
+派发前能判级时，可用 `subagent` 或 `hc_subagent` 的 `thinking` 参数指定 `high` 或 `xhigh`。省略参数时，`ticket` 按默认等级启动，在判级后用 `thk_lv` 自调。该工具由 `@johnnywu/pi-config` 提供。工具不可用时，沿用启动等级。
+
 ## 验证与评审
 
 1. `coder` 汇报基线、改动文件、实际运行的命令及结果，列明尚未验证的事项。Godot 单测用 `just check unit`，跨 worktree 单测用 `just wt test <name>`。交审暂存改动时附 `git write-tree` 返回的树 SHA，便于评审核对同一份改动。[检查与单测](../workflows/checks.md)
