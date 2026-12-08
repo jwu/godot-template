@@ -1,5 +1,5 @@
 # Cocogitto configuration for Godot Template
-# Conventional Commits 校验 + 自动 changelog
+# Conventional Commits 校验和 changelog 配置。
 
 from_latest_tag = false
 ignore_merge_commits = true
@@ -14,18 +14,48 @@ post_bump_hooks = []
 pre_package_bump_hooks = []
 post_package_bump_hooks = []
 
+# Scope 与 specs/pr.md 的改动类型对齐。
 scopes = [
-    "scene",
-    "script",
+    "game",
+    "game/input",
+    "game/physics",
+    "game/render",
+    "game/scene",
+    "game/script",
+    "game/ui",
+    "game/addon",
+    "game/config",
     "asset",
-    "addon",
-    "physics",
-    "render",
-    "ui",
-    "input",
-    "audio",
-    "config",
-    "menu",
+    "asset/units",
+    "asset/vfx",
+    "asset/lock",
+    "asset/placeholder",
+    "pipeline",
+    "pipeline/sync",
+    "pipeline/import",
+    "pipeline/validate",
+    "pipeline/bridge",
+    "verify",
+    "verify/unit",
+    "verify/playtest",
+    "verify/check",
+    "verify/regression",
+    "tooling",
+    "tooling/lab",
+    "tooling/wt",
+    "tooling/recording",
+    "tooling/init",
+    "tooling/repo",
+    "harness",
+    "harness/skill",
+    "harness/agent",
+    "harness/spec",
+    "harness/workflow",
+    "harness/experimental",
+    "docs",
+    "docs/engineering",
+    "docs/readme",
+    "docs/changelog",
 ]
 
 [git_hooks.commit-msg]

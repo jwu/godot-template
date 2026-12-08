@@ -5,7 +5,7 @@ set working-directory := "../.."
 [default]
 [private]
 default:
-    @python3 -B just/list_recipes.py lab
+    @exec just help lab
 
 [doc("启动指定的 Playtest 场景。")]
 [metadata("usage", "<scene> [ARGV]...")]
@@ -22,6 +22,25 @@ playtest SCENE *ARGS:
         exit 1
     fi
     exec "${GODOT_BIN:-godot}" --path game "res://$scene" "$@"
+
+[doc("将两段录像或两张截图合成左旧右新的 PR 对比媒体，文件不超过 10 MB。需要 FFmpeg 和 ffprobe。")]
+[metadata("usage", "<old> <new>")]
+[metadata("argument", "<old>", "左侧旧版录像（MP4，需 libx264 编码器）或截图（PNG、JPEG，需支持色彩和透明度转换的 FFmpeg，如 9）。")]
+[metadata("argument", "<new>", "右侧新版录像或截图，须与旧版同属录像或截图。")]
+[metadata("option", "-o, --output <path>", "新建的输出路径。录像输出 MP4，默认 comparison.mp4。截图输出 PNG，默认 comparison.png。")]
+[metadata("option", "--old-label <text>", "左侧标签，默认「旧」。自定义文字需要 FFmpeg 的 drawtext。")]
+[metadata("option", "--new-label <text>", "右侧标签，默认「新」。自定义文字需要 FFmpeg 的 drawtext。")]
+[metadata("example", "just lab compare before.mp4 after.mp4 -o comparison.mp4")]
+[metadata("example", "just lab compare before.png after.png -o comparison.png")]
+compare *ARGS:
+    #!/usr/bin/env bash
+    set -eu
+    case "$#:${1:-}" in 1:-h|1:--help) exec just help lab compare ;; esac
+    python3 -B scripts/compose_comparison.py "$@" || {
+        status=$?
+        printf 'See `just help lab compare`.\n' >&2
+        exit "$status"
+    }
 
 # 在有显示环境时运行 gdUnit4，参数同 just check unit。
 [metadata("usage", "[SUITE [ARGV]...]")]

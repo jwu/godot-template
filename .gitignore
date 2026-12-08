@@ -3,7 +3,7 @@
 # ----------------------------------------------------------------------
 
 .agents/skills/*
-!.agents/skills/godot-mode/
+!.agents/skills/lead/
 /.env
 /tickets/
 
@@ -18,12 +18,12 @@
 .import/
 
 # Export/build outputs
-android/
-ios/
-web/
-macos/
-windows/
-linux/
+/game/android/
+/game/ios/
+/game/web/
+/game/macos/
+/game/windows/
+/game/linux/
 
 # Export presets with sensitive info (uncomment if needed)
 # export_presets.cfg
@@ -56,4 +56,4 @@ desktop.ini
 /game/addons/gdUnit4/**/*.uid
 
 # gdUnit4 test reports
-reports/
+/game/reports/

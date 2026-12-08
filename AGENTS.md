@@ -35,10 +35,11 @@
 
 ```text
 .
-├── .agents/skills/godot-mode/  # Pi 开发模式
+├── .agents/skills/lead/        # Pi 开发模式
 ├── .githooks/                 # 提交前检查和提交消息校验
 ├── .pi/agents/                # 子 Agent 角色
 ├── docs/                      # 工程文档、词汇表和架构决策
+├── experimental/              # 试验流程
 ├── game/                      # Godot 工程
 │   ├── addons/                # 第三方插件
 │   ├── assets/                # 正式美术、音频和特效资源
@@ -61,7 +62,7 @@
 
 修改前先读 [开发工作流](WORKFLOW.md)。核心行为按单测规范验证，视觉表现和操作手感通过 Playtest 验收。
 
-用户说「同步 DWBonk 的设计」时，按[同步流程](WORKFLOW.md#同步-dwbonk-的通用设计)和[审核提示词](.pi/prompts/sync-dwbonk.md)执行，先同步 `main`，再审查并适配能在骨架复用的改动。
+用户说「同步 DWBonk 的设计」时，按[同步流程](experimental/sync-dwbonk.md)和[审核提示词](.pi/prompts/sync-dwbonk.md)执行，先同步 `main`，再审查并适配能在骨架复用的改动。
 
 ## 协作规则
 
@@ -85,7 +86,7 @@ Harness 按[书写规范](specs/authoring.md)分层。正文遵循[文风](specs
 
 ### 提交
 
-暂存改动后运行 `just check affected`。完成 Issue 时，在直接交付的提交或 PR 中逐行填写对应的 `Closes #N`。经用户授权后执行提交、推送、发布工单或修改远程状态。[提交规范](specs/commit.md) · [PR 提交规范](specs/pr.md)
+暂存改动后运行 `just check affected`。直接交付且合入时已满足结案条件、关闭已获授权的 Issue，在提交或 PR 中逐行填写 `Closes #N`。其他工单按[结案复核](workflows/closeout.md)处理。经用户授权后执行提交、推送、发布工单或修改远程状态。[提交规范](specs/commit.md) · [PR 提交规范](specs/pr.md)
 
 ### 本地产物
 
