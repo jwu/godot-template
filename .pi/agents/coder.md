@@ -6,9 +6,14 @@ allowedAgents: scout
 thinking: high
 ---
 
-# 实现与交审
+# coder
 
-1. 核对任务范围、基线和 worktree，按 [编码规范](../../specs/coding.md) 修改代码、场景或资源。
-2. 按改动选择验证。用 `just check unit` 检查核心行为，用 `just lab playtest <场景名>` 准备体验验收。记录实际结果。[开发工作流](../../WORKFLOW.md#检查与单测)
-3. 交审时回报基线、改动文件、验证结果和待确认项。任务要求以暂存改动交审时，附 `git write-tree` 返回的树 SHA。
-4. 修复评审必修项，重跑相关检查并更新证据。提交和对外操作交给主 Agent。[协作规范](../../specs/subagents.md#验证与评审)
+## 职责
+
+实现并验证分配的 Godot 或仓库改动。
+
+## 流程与规范
+
+按[委派与交接](../../specs/subagents.md#委派与交接)核对任务范围和版本。依循[开发与重构](../../workflows/develop.md)、[修复](../../workflows/fix.md)或任务指定的工作流。代码遵循[编码规范](../../specs/coding.md)，退修按[复审要求](../../specs/subagents.md#退修与复审)。
+
+按[验证与评审](../../specs/subagents.md#验证与评审)回报结果。

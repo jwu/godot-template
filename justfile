@@ -2,7 +2,7 @@ set shell := ["bash", "-eu", "-c"]
 set positional-arguments
 set dotenv-load
 
-# 格式检查、lint、单元测试和按变更选查。
+# GDScript 检查、标点、工具回归、单测和按变更选查。
 mod check 'just/check'
 # 启动体验场景和有窗口的单测。
 mod lab 'just/lab'
@@ -15,21 +15,26 @@ default:
     @python3 -B just/list_recipes.py
 
 # 显示命令总览或单条命令的用法。
+[metadata("usage", "[CMD [SUBCMD]]")]
 help *COMMAND:
     @python3 -B just/list_recipes.py "$@"
 
 # 检查开发工具并启用仓库 Git hooks。
-init:
-    @bash scripts/init.sh
+init ARG="":
+    @case "${1:-}" in -h|--help) exec just help init ;; '') exec bash scripts/init.sh ;; *) echo 'Usage: just init' >&2; exit 2 ;; esac
 
 # 建立 Godot 资源和脚本类缓存。
-import:
-    "${GODOT_BIN:-godot}" --headless --path game --import
+import ARG="":
+    @case "${1:-}" in -h|--help) exec just help import ;; '') exec "${GODOT_BIN:-godot}" --headless --path game --import ;; *) echo 'Usage: just import' >&2; exit 2 ;; esac
 
 # 启动项目。可把 Godot 参数放在命令末尾。
+[metadata("usage", "[ARGV]...")]
+[metadata("argument", "[ARGV]...", "转发给 Godot 的参数。")]
 play *ARGS:
-    "${GODOT_BIN:-godot}" --path game "$@"
+    @case "$#:${1:-}" in 1:-h|1:--help) exec just help play ;; esac; \
+      exec "${GODOT_BIN:-godot}" --path game "$@"
 
 # 格式化项目 GDScript。
-fmt:
-    gdscript-formatter --use-spaces --indent-size 4 --reorder-code --exclude game/addons --exclude game/.godot --exclude game/reports game
+fmt ARG="":
+    @case "${1:-}" in -h|--help) exec just help fmt ;; '') ;; *) echo 'Usage: just fmt' >&2; exit 2 ;; esac; \
+      exec gdscript-formatter --use-spaces --indent-size 4 --reorder-code --exclude game/addons --exclude game/.godot --exclude game/reports game

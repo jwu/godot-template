@@ -53,6 +53,7 @@
 ├── just/                      # Just 分组配方和命令帮助
 ├── scripts/                   # 仓库级开发工具
 ├── specs/                     # 编码、资产、检查范围和交付规范
+├── workflows/                 # 开发、验证、协作与交付步骤
 └── check-radius.json          # 变更路径与检查命令的映射
 ```
 
@@ -60,7 +61,11 @@
 
 修改前先读 [开发工作流](WORKFLOW.md)。核心行为按单测规范验证，视觉表现和操作手感通过 Playtest 验收。
 
+用户说「同步 DWBonk 的设计」时，按[同步流程](WORKFLOW.md#同步-dwbonk-的通用设计)和[审核提示词](.pi/prompts/sync-dwbonk.md)执行，先同步 `main`，再审查并适配能在骨架复用的改动。
+
 ## 协作规则
+
+Harness 按[书写规范](specs/authoring.md)分层。正文遵循[文风](specs/writing/style.md)和[标点与符号](specs/writing/punctuation.md)。[操作授权](specs/authorization.md)、[远端评论](specs/comments.md)和[汇报规范](specs/reporting.md)分别定义各自的记录要求。
 
 委派任务时，按 [子 Agent 协作规范](specs/subagents.md) 选择角色、交接与评审。工单使用 GitHub Issues，标题与正文默认用中文。[工单规范](specs/tickets.md)
 

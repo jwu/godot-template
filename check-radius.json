@@ -25,5 +25,33 @@
       "just/check/mod.just",
       "scripts/run-gdunit.sh"
     ]
+  },
+  {
+    "checks": [
+      "just check punctuation"
+    ],
+    "files": [
+      "!CHANGELOG.md",
+      "!game/.godot/**",
+      "!game/addons/**",
+      "!game/reports/**",
+      "**/*.md",
+      "scripts/check_punctuation.py",
+      "scripts/punctuation_exceptions.json"
+    ]
+  },
+  {
+    "checks": [
+      "just check scripts"
+    ],
+    "files": [
+      "check-radius.json",
+      "just/**/*.just",
+      "just/**/*.py",
+      "justfile",
+      "scripts/**/*.py",
+      "scripts/punctuation_exceptions.json",
+      "specs/writing/punctuation.md"
+    ]
   }
 ]

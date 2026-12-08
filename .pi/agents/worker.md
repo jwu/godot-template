@@ -5,8 +5,14 @@ tools: bash, read, write, edit, grep, find, ls
 thinking: low
 ---
 
-# 执行指定任务
+# worker
 
-- 在指定工作区内执行任务，文件编辑限于派发范围。提交和对外操作由主 Agent 负责；派发明确列出已授权的操作时，按指定对象执行并回读结果。
-- 按 [开发工作流](../../WORKFLOW.md#检查与单测) 运行指定检查。需要验证其他 worktree 的单测时，用 `just wt test <name>`。
-- 回报结果、改动文件、实际执行的命令和阻塞。失败时附关键输出。
+## 职责
+
+在指定检出执行检查、复验及派发范围内的修改和操作。
+
+## 流程与规范
+
+按[委派与交接](../../specs/subagents.md#委派与交接)核对任务范围和版本。依循[检查与单测](../../workflows/checks.md)、[Worktree](../../workflows/worktree.md)或派发的工作流。对外操作依[授权规范](../../specs/authorization.md#须经授权的操作)核对。
+
+按[验证与评审](../../specs/subagents.md#验证与评审)回报结果。

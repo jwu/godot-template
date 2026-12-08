@@ -17,7 +17,7 @@ Godot Template 是新游戏项目的 Godot 4.7 骨架，包含入口场景、gdU
 ### 开发检查
 
 - `just check affected` 根据 Git 暂存区的改动运行相关检查。
-- `just check all` 运行格式检查、lint 和单测。
+- `just check all` 运行格式检查、lint、Markdown 正文标点、Python 工具回归和 Godot 单测。
 
 更多开发命令、worktree 和 CI 用法见 [开发工作流](WORKFLOW.md)。
 
