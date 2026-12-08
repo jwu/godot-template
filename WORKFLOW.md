@@ -1,48 +1,38 @@
 # 开发工作流
 
-## 日常开发
+## 开发循环
 
-1. **初始化。** 按 [README](README.md#环境准备) 准备工具，运行 `just init` 和 `just import`。Git 尚未配置 hooks 路径时，`just init` 启用 `.githooks/`。
-2. **修改。** 查阅相关 [工程文档](docs/index.md)，按 [协作规则](AGENTS.md) 修改代码、场景或资产。提交脚本时带上对应的 `.uid`。
-3. **验证。** 用 `just play` 启动入口场景，用 `just lab playtest <场景名>` 验证专项体验，用 `just check unit` 跑单测。[体验测试](README.md#体验测试playtest)
-4. **提交。** 暂存改动后运行 `just check affected`。提交时，Git hooks 执行 `just check pre-commit` 和提交消息校验。[提交规范](specs/commit.md)
+- [日常开发](workflows/daily.md)涵盖初始化、修改、验证和交付。
+- [检查与单测](workflows/checks.md)涵盖受影响检查、Godot 单测和 Playtest。
+- [准备和清理 Worktree](workflows/worktree.md)适用于平行实现或按版本验证候选。
 
-工具支持根目录的本地 `.env`，进程环境优先。可用 `GODOT_BIN` 指定 Godot 命令名或可执行文件绝对路径。
+## 按任务
+
+- [调研](workflows/investigate.md)用于解释、查状态或准备方案。
+- [修复缺陷](workflows/fix.md)用于复现、修正和复验已有行为。
+- [开发与重构](workflows/develop.md)用于交付新功能或保持行为的重构。
+- [原型验证](workflows/prototype.md)用于实跑比较方案。
+- [性能](workflows/performance.md)用于定位热点和验证优化。
+
+## 工单与交付
+
+- [拆票](workflows/split-requirement.md)用于准备可独立验收的交付工单。
+- [工单交付](workflows/deliver.md)用于核对依赖、推进实现和结案。
+- [研发 PR 交付](workflows/pull-request.md)用于准备或更新受审草稿及验收证据。
+- [研发 PR 合入](workflows/merge.md)用于候选核对、合入复验和回填。
+
+## 同步 DWBonk 的通用设计
+
+[同步流程](workflows/sync-dwbonk.md)用于审核 DWBonk 的 `main` 并适配骨架。
 
 ## 检查与单测
 
-```sh
-just fmt                                          # 格式化项目 GDScript
-just check fmt                                    # 检查格式
-just check lint                                   # 检查代码风格
-just check unit                                   # 无窗口运行全部单测
-just check unit game/tests/unit/main_test.gd      # 执行单个套件
-just lab window                                   # 有窗口地运行单测
-just check all                                    # 格式、lint 和单测
-```
-
-单测运行器会刷新 Godot 导入缓存。测试放在 `game/tests/unit/`，报告生成在 `game/reports/`。脚本与对应的 `.uid` 文件一起提交。[编码规范](specs/coding.md#单元测试)
-
-用 `just play --headless --quit-after 5` 无窗口启动入口场景。视觉表现和操作手感通过 [Playtest](README.md#体验测试playtest) 验收。
+[验证步骤](workflows/checks.md)与[选查方式](specs/check-radius.md#选查方式)。
 
 ## 按变更运行检查
 
-暂存改动后运行 `just check affected`。加 `--dry-run` 可查看命令及触发路径。映射规则维护在 [check-radius.json](check-radius.json)。[检查影响范围配置规范](specs/check-radius.md)
-
-在 CI 中将 `GODOT_CHECK_BASE` 设为可解析的基准提交。选查基准与 `HEAD` 之间的路径。PR 可使用目标分支与当前分支的共同祖先，分支推送可使用推送前的提交。
-
-提交前 hook 根据暂存路径选查工作区中的格式与 lint。存在部分暂存时，使用干净检出验证准备交付的版本。准备 PR 时，按规范整理差异和验收证据，并核对目标分支。[工单规范](specs/tickets.md) · [PR 提交规范](specs/pr.md)
+[选查方式](specs/check-radius.md#选查方式)包含暂存、CI 和 PR 比较基准。
 
 ## Worktree
 
-```sh
-just wt add <name> [branch]
-just wt list
-just wt path <name>
-just wt test <name> [suite]
-just wt remove <name>
-```
-
-默认将检出放在主检出旁的 `<主检出名称>-worktrees/`，可通过 `GODOT_WORKTREE_DIR` 改写。相对路径以运行命令的检出根目录为准。省略分支名时使用 `<name>`，分支尚未存在时从当前 `HEAD` 创建。创建后会在新检出运行 `just init`。
-
-`just wt remove` 要求检出无改动、未锁定，且 detached HEAD 提交在移除后仍有引用。命令会保留分支。移除前备份有用的存档、测试报告和其他 Git 忽略文件。
+[准备和清理 Worktree](workflows/worktree.md)和[命令参数](specs/worktree.md#命令和路径)。

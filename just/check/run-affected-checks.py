@@ -65,9 +65,13 @@ def parse_check(value):
     return command
 
 
-def load_rules():
+def load_rules(*, staged):
+    if staged:
+        content = subprocess.check_output(["git", "show", f":{CONFIG}"]).decode("utf-8")
+    else:
+        content = CONFIG.read_text(encoding="utf-8")
     try:
-        rules = json.loads(CONFIG.read_text(encoding="utf-8"))
+        rules = json.loads(content)
     except json.JSONDecodeError as error:
         raise ValueError(f"{CONFIG}:{error.lineno}:{error.colno} JSON 格式错误：{error.msg}") from error
     if not isinstance(rules, list):
@@ -126,7 +130,9 @@ def main():
     args = parser.parse_args()
 
     try:
-        selected, unmatched = select_checks(git_comparison(args.pre_commit), load_rules(), args.pre_commit)
+        comparison = git_comparison(args.pre_commit)
+        rules = load_rules(staged=args.pre_commit)
+        selected, unmatched = select_checks(comparison, rules, args.pre_commit)
         if not args.pre_commit:
             for path in sorted(unmatched):
                 print(f"未匹配检查：{path}", flush=True)
@@ -137,7 +143,10 @@ def main():
             print(f"{shlex.join(check)} <- {', '.join(sorted(paths))}", flush=True)
         if not args.dry_run:
             for check in selected:
-                subprocess.run(check, check=True)
+                env = None
+                if args.pre_commit and check_recipe(check) == "punctuation":
+                    env = {**os.environ, "GODOT_PUNCTUATION_STAGED": "1"}
+                subprocess.run(check, check=True, env=env)
     except (OSError, ValueError) as error:
         print(f"选查失败：{error}", file=sys.stderr)
         return 1

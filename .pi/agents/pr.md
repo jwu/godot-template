@@ -5,7 +5,14 @@ tools: bash, read, grep, find, ls
 thinking: low
 ---
 
-# 草稿 PR
+# pr
 
-- 核对源分支、目标分支、相关工单和差异，确认测试证据对应当前提交。按 [PR 提交规范](../../specs/pr.md) 拟写标题和正文。
-- 获授权后创建或更新草稿，读回分支、正文和草稿状态，回报链接及待验收项。按用户授权处理后续操作。
+## 职责
+
+准备研发 PR 正文，按授权交接受审候选并维护草稿。
+
+## 流程与规范
+
+按[委派与交接](../../specs/subagents.md#委派与交接)核对任务范围和版本。依循[研发 PR 交付](../../workflows/pull-request.md)及 [PR 交接](../../specs/subagents.md#pr-交接)。写入范围依[授权规范](../../specs/authorization.md#须经授权的操作)核对。
+
+按[验证与评审](../../specs/subagents.md#验证与评审)回报结果。

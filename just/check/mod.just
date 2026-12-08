@@ -8,32 +8,45 @@ default:
     @python3 -B just/list_recipes.py check
 
 # 检查项目 GDScript 格式。
-fmt:
-    gdscript-formatter --use-spaces --indent-size 4 --reorder-code --check --exclude game/addons --exclude game/.godot --exclude game/reports game
+fmt ARG="":
+    @case "${1:-}" in -h|--help) exec just help check fmt ;; '') ;; *) echo 'Usage: just check fmt' >&2; exit 2 ;; esac; \
+      exec gdscript-formatter --use-spaces --indent-size 4 --reorder-code --check --exclude game/addons --exclude game/.godot --exclude game/reports game
 
 # 检查项目 GDScript 风格。
-lint:
-    gdscript-formatter lint --exclude game/addons --exclude game/.godot --exclude game/reports game
+lint ARG="":
+    @case "${1:-}" in -h|--help) exec just help check lint ;; '') ;; *) echo 'Usage: just check lint' >&2; exit 2 ;; esac; \
+      exec gdscript-formatter lint --exclude game/addons --exclude game/.godot --exclude game/reports game
 
-[doc("""
-以无窗口模式运行 gdUnit4。
-Usage: [SUITE [ARGV]...]
-  [SUITE]  单测目录或文件，默认 tests/unit/。也接受 game/ 或 res:// 前缀。
-  [ARGV]   其余参数转发给 gdUnit4。
-""")]
+[doc("以无窗口模式运行 gdUnit4。")]
+[metadata("usage", "[SUITE [ARGV]...]")]
+[metadata("argument", "[SUITE]", "单测目录或文件，默认 tests/unit/。也接受 game/ 或 res:// 前缀。")]
+[metadata("argument", "[ARGV]", "其余参数转发给 gdUnit4。")]
 unit SUITE='tests/unit/' *ARGS:
-    @bash scripts/run-gdunit.sh headless "$@"
+    @case "$#:${1:-}" in 1:-h|1:--help) exec just help check unit ;; esac; \
+      exec bash scripts/run-gdunit.sh headless "$@"
 
-[doc("""
-按 Git 变更运行受影响的检查。
-  --dry-run  显示所选检查及触发路径。
-""")]
+[doc("按 Git 变更运行受影响的检查。")]
+[metadata("option", "--dry-run", "显示所选检查及触发路径。")]
 affected *ARGS:
-    @python3 -B just/check/run-affected-checks.py "$@"
+    @case "$#:${1:-}" in 1:-h|1:--help) exec just help check affected ;; esac; \
+      exec python3 -B just/check/run-affected-checks.py "$@"
 
-# 按暂存区选查格式和 lint。需要完整验证时使用 check affected。
-pre-commit:
-    @python3 -B just/check/run-affected-checks.py --pre-commit
+# 检查 Git 跟踪的 Markdown 正文标点。
+punctuation ARG="":
+    @case "${1:-}" in -h|--help) exec just help check punctuation ;; '') ;; *) echo 'Usage: just check punctuation' >&2; exit 2 ;; esac; \
+      exec python3 -B scripts/check_punctuation.py
 
-# 运行全部格式检查、lint 和单测。
-all: fmt lint unit
+# 运行 Python 开发工具的回归测试。
+scripts ARG="":
+    @case "${1:-}" in -h|--help) exec just help check scripts ;; '') ;; *) echo 'Usage: just check scripts' >&2; exit 2 ;; esac; \
+      exec python3 -B -m unittest discover -s scripts/tests -p "*_test.py"
+
+# 按暂存区选查格式、lint、标点和工具测试。完整验证使用 check affected。
+pre-commit ARG="":
+    @case "${1:-}" in -h|--help) exec just help check pre-commit ;; '') ;; *) echo 'Usage: just check pre-commit' >&2; exit 2 ;; esac; \
+      exec python3 -B just/check/run-affected-checks.py --pre-commit
+
+# 运行全部格式检查、lint、标点、工具测试和单测。
+all ARG="":
+    @case "${1:-}" in -h|--help) exec just help check all ;; '') ;; *) echo 'Usage: just check all' >&2; exit 2 ;; esac; \
+      just check fmt && just check lint && just check punctuation && just check scripts && exec just check unit

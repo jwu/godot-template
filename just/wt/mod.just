@@ -8,13 +8,10 @@ set working-directory := "../.."
 default:
     @python3 -B just/list_recipes.py wt
 
-[doc("""
-在 GODOT_WORKTREE_DIR 下创建并初始化关联 worktree，默认放在主检出旁。
-Usage: <name> [branch]
-  <name>      worktree 目录名。
-  [branch]    分支名，默认使用 <name>。
-  -h, --help  显示用法。
-""")]
+[doc("在 GODOT_WORKTREE_DIR 下创建并初始化关联 worktree，默认放在主检出旁。")]
+[metadata("usage", "<name> [branch]")]
+[metadata("argument", "<name>", "worktree 目录名。")]
+[metadata("argument", "[branch]", "分支名，默认使用 <name>。")]
 add NAME BRANCH="":
     #!/usr/bin/env bash
     set -eu
@@ -37,36 +34,28 @@ add NAME BRANCH="":
     fi
 
 # 列出本仓 Git 注册的 worktree。
-list:
-    @git worktree list
+list ARG="":
+    @case "${1:-}" in -h|--help) exec just help wt list ;; '') exec git worktree list ;; *) echo 'Usage: just wt list' >&2; exit 2 ;; esac
 
-[doc("""
-输出指定名称对应的 worktree 绝对路径。
-Usage: <name>
-  <name>  worktree 目录名。
-""")]
+[doc("输出指定名称对应的 worktree 绝对路径。")]
+[metadata("usage", "<name>")]
+[metadata("argument", "<name>", "worktree 目录名。")]
 path NAME:
-    @python3 -B scripts/worktree.py path "$1"
+    @case "$1" in -h|--help) exec just help wt path ;; *) exec python3 -B scripts/worktree.py path "$1" ;; esac
 
-[doc("""
-移除干净的 worktree。
-Usage: <name>
-  <name>      worktree 目录名。
-  -h, --help  显示用法。
-""")]
+[doc("移除干净的 worktree。")]
+[metadata("usage", "<name>")]
+[metadata("argument", "<name>", "worktree 目录名。")]
 remove NAME:
     @case "$1" in \
       -h|--help) just help wt remove ;; \
       *) python3 -B scripts/worktree.py remove "$1" ;; \
     esac
 
-[doc("""
-在指定 worktree 中以无窗口模式运行 gdUnit4。
-Usage: <name> [ARGV]...
-  <name>      worktree 目录名。
-  [ARGV]...   零个或多个参数，按原顺序传给指定 worktree 的 just check unit。
-  -h, --help  显示用法。
-""")]
+[doc("在指定 worktree 中以无窗口模式运行 gdUnit4。")]
+[metadata("usage", "<name> [ARGV]...")]
+[metadata("argument", "<name>", "worktree 目录名。")]
+[metadata("argument", "[ARGV]...", "零个或多个参数，按原顺序传给指定 worktree 的 just check unit。")]
 test NAME *ARGS:
     @case "$1" in \
       -h|--help) just help wt test ;; \

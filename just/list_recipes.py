@@ -1,4 +1,4 @@
-"""Print project help using the documentation in the Just files."""
+"""从 just 配方的摘要和元数据生成项目帮助。"""
 
 import json
 import os
@@ -13,38 +13,64 @@ def print_rows(rows):
         print(f"  {label}{padding}{description}".rstrip())
 
 
-def recipe_help(doc):
-    summary, _, details = doc.partition("\n")
-    usage = ""
-    if details.startswith("Usage: "):
-        usage, _, details = details.removeprefix("Usage: ").partition("\n")
+def read_metadata(recipe):
+    value_counts = {"usage": (1,), "argument": (2,), "option": (2,), "example": (1, 2)}
+    sections = {category: [] for category in value_counts}
+    name = recipe["namepath"].replace("::", " ")
+    for attribute in recipe["attributes"]:
+        if not isinstance(attribute, dict) or "metadata" not in attribute:
+            continue
+        category, *values = attribute["metadata"]
+        if category not in value_counts:
+            raise ValueError(f"Unknown help metadata category '{category}' for `just {name}`.")
+        counts = value_counts[category]
+        if len(values) not in counts:
+            expected = " or ".join(map(str, counts))
+            raise ValueError(
+                f"Invalid '{category}' help metadata for `just {name}`. "
+                f"Expected {expected} value(s), got {len(values)}."
+            )
+        sections[category].append(values)
+    if len(sections["usage"]) > 1:
+        raise ValueError(f"Multiple help usage entries for `just {name}`.")
+    return sections
 
-    details, _, examples = details.partition("Examples:\n")
-    arguments = []
-    options = []
-    for line in details.splitlines():
-        label, _, description = line.strip().partition("  ")
-        rows = options if label.startswith("-") else arguments
-        rows.append((label, description.lstrip()))
-    return summary, usage, arguments, options, examples.rstrip()
+
+def command_signature(name, sections):
+    parts = [name]
+    if sections["option"]:
+        parts.append("[OPTIONS]")
+    if sections["usage"]:
+        parts.append(sections["usage"][0][0])
+    return " ".join(parts)
 
 
-def has_command_options(options):
-    return any(label != "-h, --help" for label, _ in options)
-
-
-def print_recipe(invocation, doc, blue, foreground):
-    summary, usage, arguments, options, examples = recipe_help(doc)
-    print(summary)
-    option_marker = "[OPTIONS]" if has_command_options(options) else ""
-    syntax = " ".join(part for part in (invocation, option_marker, usage) if part)
-    print(f"\nUsage: {syntax}")
-    for heading, rows in (("Arguments", arguments), ("Options", options)):
+def print_recipe(invocation, recipe, sections, blue, foreground):
+    print(recipe["doc"] or "")
+    print(f"\nUsage: {command_signature(invocation, sections)}")
+    options = [*sections["option"], ("-h, --help", "显示用法。")]
+    for heading, rows in (("Arguments", sections["argument"]), ("Options", options)):
         if rows:
             print(f"\n{heading}:")
             print_rows([(len(label), f"{blue}{label}{foreground}", description) for label, description in rows])
-    if examples:
-        print(f"\nExamples:\n{examples}")
+    if sections["example"]:
+        print("\nExamples:")
+        print_rows([
+            (len(command), command, description[0] if description else "")
+            for command, *description in sections["example"]
+        ])
+
+
+def print_overview_section(heading, entries, yellow, blue, foreground):
+    print(f"\n{heading}:")
+    rows = []
+    for signature, summary in entries:
+        name, space, argument = signature.partition(" ")
+        label = f"{yellow}{name}{foreground}"
+        if argument:
+            label += f"{space}{blue}{argument}{foreground}"
+        rows.append((len(signature), label, summary))
+    print_rows(rows)
 
 
 def main():
@@ -56,50 +82,47 @@ def main():
         return result.returncode
 
     module = json.loads(result.stdout)
-    remaining = path.copy()
-    while remaining and remaining[0] in module["modules"]:
-        module = module["modules"][remaining.pop(0)]
-
+    groups = []
+    while len(groups) < len(path) and path[len(groups)] in module["modules"]:
+        groups.append(path[len(groups)])
+        module = module["modules"][groups[-1]]
+    remaining = path[len(groups):]
+    help_path = " ".join(["just help", *groups])
+    invocation = " ".join(["just", *path])
     use_color = sys.stdout.isatty() and not os.environ.get("NO_COLOR") and os.environ.get("TERM") != "dumb"
     yellow, blue, foreground = ("\033[33m", "\033[34m", "\033[39m") if use_color else ("", "", "")
 
-    invocation = " ".join(["just", *path])
     if remaining:
         recipe = module["recipes"].get(remaining[0])
         if len(remaining) != 1 or not recipe or recipe["private"]:
-            print(f"找不到命令：{invocation}。运行 just help 查看可用命令。", file=sys.stderr)
+            print(f"Unknown command: `{invocation}`.\nSee `{help_path}`.", file=sys.stderr)
             return 1
-        print_recipe(invocation, recipe["doc"] or "", blue, foreground)
-        return 0
 
-    entries = {}
-    for name, recipe in sorted(module["recipes"].items()):
-        if recipe["private"]:
-            continue
-        summary, usage, _, options, _ = recipe_help(recipe["doc"] or "")
-        signature = name
-        if has_command_options(options):
-            signature += " [OPTIONS]"
-        if usage:
-            signature += f" {usage}"
-        entries[signature] = summary
-    entries.update({f"{name} <CMD>": child["doc"] or "" for name, child in sorted(module["modules"].items())})
-    rows = []
-    for signature, summary in entries.items():
-        name, space, argument = signature.partition(" ")
-        label = f"{yellow}{name}{foreground}"
-        if argument:
-            label += f"{space}{blue}{argument}{foreground}"
-        rows.append((len(signature), label, summary))
+    try:
+        if remaining:
+            sections = read_metadata(recipe)
+        else:
+            commands = [
+                (command_signature(name, read_metadata(recipe)), recipe["doc"] or "")
+                for name, recipe in sorted(module["recipes"].items())
+                if not recipe["private"]
+            ]
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 1
+
+    if remaining:
+        print_recipe(invocation, recipe, sections, blue, foreground)
+        return 0
 
     if module["doc"]:
         print(f"{module['doc']}\n")
     print(f"Usage: {invocation} [CMD]")
-    print("\nCommands:")
-    print_rows(rows)
-
-    help_path = " ".join(["just help", *path, "<CMD>"])
-    print(f"\n查看单个命令的用法：{help_path}")
+    print_overview_section("Commands", commands, yellow, blue, foreground)
+    if not path and module["modules"]:
+        entries = [(f"{name} <CMD>", child["doc"] or "") for name, child in sorted(module["modules"].items())]
+        print_overview_section("Groups", entries, yellow, blue, foreground)
+    print(f"\n查看单个命令的用法：{help_path} <CMD>")
     return 0
 
 
