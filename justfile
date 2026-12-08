@@ -1,10 +1,12 @@
 set shell := ["bash", "-eu", "-c"]
 set positional-arguments
-set dotenv-load
+set dotenv-command := "if [ -f .env ] && [ -r .env ]; then cat .env; fi"
 
 # GDScript 检查、标点、工具回归、单测和按变更选查。
 mod check 'just/check'
-# 启动体验场景和有窗口的单测。
+# 素材同步、版本切换、导入与校验。
+mod assets 'just/assets'
+# 启动体验场景、生成媒体对比和运行有窗口的单测。
 mod lab 'just/lab'
 # 创建、查询和验证 Git worktree。
 mod wt 'just/wt'
@@ -12,12 +14,15 @@ mod wt 'just/wt'
 [default]
 [private]
 default:
-    @python3 -B just/list_recipes.py
+    @python3 -B just/help.py
 
-# 显示命令总览或单条命令的用法。
+[doc("显示命令总览或单条命令的用法。")]
 [metadata("usage", "[CMD [SUBCMD]]")]
+[metadata("argument", "[CMD]", "顶层命令或分组，省略时显示总览。")]
+[metadata("argument", "[SUBCMD]", "分组中的命令，例如 assets 下的 sync。")]
+[no-exit-message]
 help *COMMAND:
-    @python3 -B just/list_recipes.py "$@"
+    @python3 -B just/help.py "$@"
 
 # 检查开发工具并启用仓库 Git hooks。
 init ARG="":
@@ -37,4 +42,4 @@ play *ARGS:
 # 格式化项目 GDScript。
 fmt ARG="":
     @case "${1:-}" in -h|--help) exec just help fmt ;; '') ;; *) echo 'Usage: just fmt' >&2; exit 2 ;; esac; \
-      exec gdscript-formatter --use-spaces --indent-size 4 --reorder-code --exclude game/addons --exclude game/.godot --exclude game/reports game
+      exec gdscript-formatter --reorder-code --exclude game/addons --exclude game/.godot --exclude game/reports game

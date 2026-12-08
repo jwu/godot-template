@@ -5,8 +5,8 @@
 | 层 | 回答的问题 | 位置 |
 | --- | --- | --- |
 | 规范 | 怎样判定产物、交接和授权正确 | [specs/](./) |
-| 工作流 | 一项任务按什么顺序做、遇到分支如何转接 | [workflows/](../workflows/) |
-| 编排 | 如何选择工作流、派发、裁定和处理回报 | [godot-mode](../.agents/skills/godot-mode/SKILL.md) |
+| 工作流 | 一项任务按什么顺序做、遇到分支如何转接 | [workflows/](../workflows/)、[experimental/](../experimental/)（试验流程） |
+| 编排 | 如何选择工作流、派发、裁定和处理回报 | [lead](../.agents/skills/lead/SKILL.md) |
 | 角色 | Agent 的职责及适用的工作流和规范 | [.pi/agents/](../.pi/agents/) |
 | 入口 | 从哪里找到任务所需的规范和步骤 | [AGENTS.md](../AGENTS.md)、[WORKFLOW.md](../WORKFLOW.md) |
 
@@ -19,6 +19,10 @@
 ## 工作流写法
 
 首段说明适用情形。正文以编号步骤组织，每步以加粗动作短句开头；分支链接到已存在的工作流，命令和字段引用对应规范。对外动作链接到[授权判据](authorization.md#须经授权的操作)。
+
+## 试验文档
+
+试验流程写在 [experimental/](../experimental/)，在 [WORKFLOW.md](../WORKFLOW.md#试验流程)收录。说明试验范围、进入条件、验证方式和结束条件。转为常规流程时迁入 `workflows/` 并更新入口。
 
 ## 角色正文写法
 

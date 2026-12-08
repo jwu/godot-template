@@ -67,8 +67,8 @@ class CheckPunctuationTest(unittest.TestCase):
 
     def test_pre_commit_selects_from_staged_mapping_and_checks_staged_markdown(self):
         for name in (
-            ".githooks/pre-commit", "justfile", "just/check/mod.just", "just/lab/mod.just",
-            "just/wt/mod.just", "just/check/run-affected-checks.py", "scripts/check_punctuation.py",
+            ".githooks/pre-commit", "justfile", "just/check/run-affected-checks.py", "scripts/check_punctuation.py",
+            *(str(path.relative_to(ROOT)) for path in sorted((ROOT / "just").glob("*/mod.just"))),
         ):
             self.create_file(name, (ROOT / name).read_text(encoding="utf-8"))
         self.create_file("check-radius.json", '[{"checks":["just check punctuation"],"files":["**/*.md"]}]\n')

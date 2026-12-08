@@ -6,16 +6,16 @@ set working-directory := "../.."
 [default]
 [private]
 default:
-    @python3 -B just/list_recipes.py wt
+    @exec just help wt
 
 [doc("在 GODOT_WORKTREE_DIR 下创建并初始化关联 worktree，默认放在主检出旁。")]
 [metadata("usage", "<name> [branch]")]
 [metadata("argument", "<name>", "worktree 目录名。")]
 [metadata("argument", "[branch]", "分支名，默认使用 <name>。")]
-add NAME BRANCH="":
+add NAME="" BRANCH="":
     #!/usr/bin/env bash
     set -eu
-    case "$1" in -h|--help) exec just help wt add ;; esac
+    case "$1" in '' ) printf 'Missing worktree name.\nSee `just help wt add`.\n' >&2; exit 2 ;; -h|--help) exec just help wt add ;; esac
     target="$(just wt path "$1")"
     branch="${2:-$1}"
     git check-ref-format --branch "$branch" >/dev/null
@@ -40,15 +40,16 @@ list ARG="":
 [doc("输出指定名称对应的 worktree 绝对路径。")]
 [metadata("usage", "<name>")]
 [metadata("argument", "<name>", "worktree 目录名。")]
-path NAME:
-    @case "$1" in -h|--help) exec just help wt path ;; *) exec python3 -B scripts/worktree.py path "$1" ;; esac
+path NAME="":
+    @case "$1" in '' ) printf 'Missing worktree name.\nSee `just help wt path`.\n' >&2; exit 2 ;; -h|--help) exec just help wt path ;; *) exec python3 -B scripts/worktree.py path "$1" ;; esac
 
 [doc("移除干净的 worktree。")]
 [metadata("usage", "<name>")]
 [metadata("argument", "<name>", "worktree 目录名。")]
-remove NAME:
+remove NAME="":
     @case "$1" in \
-      -h|--help) just help wt remove ;; \
+      '' ) printf 'Missing worktree name.\nSee `just help wt remove`.\n' >&2; exit 2 ;; \
+      -h|--help) exec just help wt remove ;; \
       *) python3 -B scripts/worktree.py remove "$1" ;; \
     esac
 
@@ -56,8 +57,9 @@ remove NAME:
 [metadata("usage", "<name> [ARGV]...")]
 [metadata("argument", "<name>", "worktree 目录名。")]
 [metadata("argument", "[ARGV]...", "零个或多个参数，按原顺序传给指定 worktree 的 just check unit。")]
-test NAME *ARGS:
+test NAME="" *ARGS:
     @case "$1" in \
-      -h|--help) just help wt test ;; \
+      '' ) printf 'Missing worktree name.\nSee `just help wt test`.\n' >&2; exit 2 ;; \
+      -h|--help) exec just help wt test ;; \
       *) python3 -B scripts/worktree.py test "$@" ;; \
     esac

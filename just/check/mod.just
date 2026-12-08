@@ -5,12 +5,12 @@ set working-directory := "../.."
 [default]
 [private]
 default:
-    @python3 -B just/list_recipes.py check
+    @exec just help check
 
 # 检查项目 GDScript 格式。
 fmt ARG="":
     @case "${1:-}" in -h|--help) exec just help check fmt ;; '') ;; *) echo 'Usage: just check fmt' >&2; exit 2 ;; esac; \
-      exec gdscript-formatter --use-spaces --indent-size 4 --reorder-code --check --exclude game/addons --exclude game/.godot --exclude game/reports game
+      exec gdscript-formatter --reorder-code --check --exclude game/addons --exclude game/.godot --exclude game/reports game
 
 # 检查项目 GDScript 风格。
 lint ARG="":
@@ -24,6 +24,15 @@ lint ARG="":
 unit SUITE='tests/unit/' *ARGS:
     @case "$#:${1:-}" in 1:-h|1:--help) exec just help check unit ;; esac; \
       exec bash scripts/run-gdunit.sh headless "$@"
+
+[doc("比较 Godot 单测的候选与基线，输出文件状态和补丁以供审核。")]
+[metadata("option", "--base <revision>", "直接使用指定基准。省略时取 main 与候选的共同祖先。")]
+[metadata("option", "--head <revision>", "候选提交，默认 HEAD。")]
+[metadata("option", "--staged", "以当前暂存树为候选，与 --head 互斥。")]
+[metadata("example", "just check unit-review --base main --staged")]
+unit-review *ARGS:
+    @case "${1:-}" in -h|--help) exec just help check unit-review ;; esac; \
+      exec python3 -B scripts/unit_test_review.py "$@"
 
 [doc("按 Git 变更运行受影响的检查。")]
 [metadata("option", "--dry-run", "显示所选检查及触发路径。")]
@@ -46,7 +55,13 @@ pre-commit ARG="":
     @case "${1:-}" in -h|--help) exec just help check pre-commit ;; '') ;; *) echo 'Usage: just check pre-commit' >&2; exit 2 ;; esac; \
       exec python3 -B just/check/run-affected-checks.py --pre-commit
 
-# 运行全部格式检查、lint、标点、工具测试和单测。
+# 校验已落地的锁定素材。
+assets ARG="":
+    @case "${1:-}" in -h|--help) exec just help check assets ;; '') ;; *) printf 'Unexpected argument: %s.\nSee `just help check assets`.\n' "$1" >&2; exit 2 ;; esac; \
+      if [[ -e game/assets/assets.lock.json || -L game/assets/assets.lock.json ]]; then exec just assets verify; fi; \
+      echo "No asset lock. Skipping asset verification."
+
+# 运行全部素材、格式、lint、标点、工具测试和单测。
 all ARG="":
     @case "${1:-}" in -h|--help) exec just help check all ;; '') ;; *) echo 'Usage: just check all' >&2; exit 2 ;; esac; \
-      just check fmt && just check lint && just check punctuation && just check scripts && exec just check unit
+      just check assets && just check fmt && just check lint && just check punctuation && just check scripts && exec just check unit

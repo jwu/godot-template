@@ -17,13 +17,13 @@ Godot Template 是新游戏项目的 Godot 4.7 骨架，包含入口场景、gdU
 ### 开发检查
 
 - `just check affected` 根据 Git 暂存区的改动运行相关检查。
-- `just check all` 运行格式检查、lint、Markdown 正文标点、Python 工具回归和 Godot 单测。
+- `just check all` 运行素材校验、格式检查、lint、Markdown 正文标点、Python 工具回归和 Godot 单测。
 
-更多开发命令、worktree 和 CI 用法见 [开发工作流](WORKFLOW.md)。
+拆分资产仓的项目用 `just assets` 查看恢复、切换与校验命令。验收媒体可用 `just lab compare` 合成对比，需安装 FFmpeg 和 ffprobe。更多开发命令、worktree 和 CI 用法见 [开发工作流](WORKFLOW.md)。
 
 ### Pi 开发模式
 
-在本仓的 Pi 会话单独发送 `/skill:godot-mode` 即可开启。当前会话负责沟通、派发和验收。在 Herdr Core 中，调研、实现和检查可由子 Agent 异步执行。说「我去睡了」进入托管，说「我回来了」恢复交流。[godot-mode](.agents/skills/godot-mode/SKILL.md) · [子 Agent 协作规范](specs/subagents.md)
+在本仓的 Pi 会话单独发送 `/skill:lead` 即可开启。当前会话负责沟通、派发和验收。在 Herdr Core 中，调研、实现和检查可由子 Agent 异步执行。说「我去睡了」进入半托管，说「全托管」切换至全托管，说「我回来了」恢复交流。[lead](.agents/skills/lead/SKILL.md) · [子 Agent 协作规范](specs/subagents.md)
 
 ## 运行游戏
 

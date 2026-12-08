@@ -114,4 +114,4 @@ PR 正文、提交消息、界面文案和代码示例各有对应的写法。
 - 产品静态界面文字按产品文案规则书写。
   - 中文：菜单、HUD、Playtest 说明等属于游戏文案。游戏日志和校验原因按运行输出的语言和术语要求书写。[游戏文案适用范围](../just.md#排除范围)、[运行输出](../just.md#运行输出)
 - 代码片段按所用语言的约定缩进。路径写真实值。数量和目录结构须与所述版本一致，并附能重新生成结果的命令。
-  - 中文：本仓 GDScript 用四个空格缩进。Markdown 代码围栏按 Markdown 语法书写。[Godot 编码规范](../coding.md)、[标点与符号](punctuation.md)
+  - 中文：本仓 GDScript 用 Tab 缩进，显示宽度为 4。Markdown 代码围栏按 Markdown 语法书写。[Godot 编码规范](../coding.md)、[标点与符号](punctuation.md)
