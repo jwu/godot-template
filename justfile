@@ -32,11 +32,12 @@ init ARG="":
 import ARG="":
     @case "${1:-}" in -h|--help) exec just help import ;; '') exec "${GODOT_BIN:-godot}" --headless --path game --import ;; *) echo 'Usage: just import' >&2; exit 2 ;; esac
 
-# 启动项目。可把 Godot 参数放在命令末尾。
+# 启动项目。脚本类缓存缺失或过期时先导入。
 [metadata("usage", "[ARGV]...")]
 [metadata("argument", "[ARGV]...", "转发给 Godot 的参数。")]
 play *ARGS:
     @case "$#:${1:-}" in 1:-h|1:--help) exec just help play ;; esac; \
+      python3 -B scripts/ensure_script_class_cache.py "$@"; \
       exec "${GODOT_BIN:-godot}" --path game "$@"
 
 # 格式化项目 GDScript。

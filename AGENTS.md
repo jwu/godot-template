@@ -66,7 +66,7 @@
 
 ## 协作规则
 
-Harness 按[书写规范](specs/authoring.md)分层。正文遵循[文风](specs/writing/style.md)和[标点与符号](specs/writing/punctuation.md)。[操作授权](specs/authorization.md)、[远端评论](specs/comments.md)和[汇报规范](specs/reporting.md)分别定义各自的记录要求。
+Harness 按[书写规范](specs/authoring.md)分层。正文遵循[文风](specs/writing/style.md)和[标点与符号](specs/writing/punctuation.md)。[操作授权](specs/authorization.md)、[远端评论](specs/comments.md)和[汇报规范](specs/reporting.md)分别定义各自的记录要求。汇报时按当前交流方式选用格式，并核对对象、版本和证据。
 
 委派任务时，按 [子 Agent 协作规范](specs/subagents.md) 选择角色、交接与评审。工单使用 GitHub Issues，标题与正文默认用中文。[工单规范](specs/tickets.md)
 

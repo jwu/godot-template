@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -12,10 +13,10 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class JustHelpTest(unittest.TestCase):
-    def run_just(self, *args, godot_bin="/missing-test-godot"):
+    def run_just(self, *args, godot_bin="/missing-test-godot", cwd=ROOT):
         return subprocess.run(
             ["just", *args],
-            cwd=ROOT,
+            cwd=cwd,
             env={**os.environ, "GODOT_BIN": str(godot_bin), "NO_COLOR": "1"},
             capture_output=True,
             text=True,
@@ -52,14 +53,87 @@ class JustHelpTest(unittest.TestCase):
         self.assertNotEqual(invalid.returncode, 0)
         self.assertIn("See `just help wt`.", invalid.stderr)
 
-    def test_play_forwards_argument_boundaries_and_empty_arguments(self):
+    def prepare_play_project(self, project):
+        shutil.copy(ROOT / "justfile", project)
+        shutil.copytree(ROOT / "just", project / "just")
+        scripts = project / "scripts"
+        scripts.mkdir()
+        shutil.copy(ROOT / "scripts/ensure_script_class_cache.py", scripts)
+        game = project / "game"
+        (game / "playtests").mkdir(parents=True)
+        (game / "playtests/demo_playtest.tscn").touch()
+        (game / "project.godot").touch()
+        (game / "actual.gd").write_text("class_name Actual\n", encoding="utf-8")
+        godot_bin = project / "fake godot"
+        godot_bin.write_text(
+            "#!/usr/bin/env python3\n"
+            "import json, sys\n"
+            "from pathlib import Path\n"
+            "with Path('calls.jsonl').open('a') as log:\n"
+            "    print(json.dumps(sys.argv[1:]), file=log)\n"
+            "if '--import' in sys.argv[1:] and Path('imported.cfg').is_file():\n"
+            "    cache = Path('game/.godot/global_script_class_cache.cfg')\n"
+            "    cache.parent.mkdir(exist_ok=True)\n"
+            "    cache.write_bytes(Path('imported.cfg').read_bytes())\n",
+            encoding="utf-8",
+        )
+        godot_bin.chmod(0o755)
+        return godot_bin
+
+    def test_play_commands_rebuild_cache_and_forward_arguments(self):
+        import_args = ["--headless", "--path", "game", "--import", "--quiet"]
+        commands = (
+            (("play",), ["--path", "game"]),
+            (("lab", "playtest", "demo"), ["--path", "game", "res://playtests/demo_playtest.tscn"]),
+        )
+        forwarded = ["--", "a b", "", "--import"]
+        for command, launch_args in commands:
+            with self.subTest(command=command), tempfile.TemporaryDirectory() as directory:
+                project = Path(directory)
+                godot_bin = self.prepare_play_project(project)
+                entry = {
+                    "base": "RefCounted", "class": "Actual", "is_abstract": False,
+                    "is_tool": False, "language": "GDScript", "path": "res://actual.gd",
+                }
+                (project / "imported.cfg").write_text("list=" + json.dumps([entry]), encoding="utf-8")
+                for initial, expected in (
+                    (None, [import_args]),
+                    ("list=[]", [import_args]),
+                    ("list=[", [import_args]),
+                    ("list=" + json.dumps([entry]), []),
+                ):
+                    with self.subTest(initial=initial):
+                        cache = project / "game/.godot/global_script_class_cache.cfg"
+                        cache.parent.mkdir(exist_ok=True)
+                        if initial is None:
+                            cache.unlink(missing_ok=True)
+                        else:
+                            cache.write_text(initial, encoding="utf-8")
+                        calls = project / "calls.jsonl"
+                        calls.unlink(missing_ok=True)
+                        result = self.run_just(*command, *forwarded, godot_bin=godot_bin, cwd=project)
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertEqual(
+                            [json.loads(line) for line in calls.read_text().splitlines()],
+                            [*expected, launch_args + forwarded],
+                        )
+
+    def test_play_aborts_after_import_leaves_cache_missing(self):
         with tempfile.TemporaryDirectory() as directory:
-            godot_bin = Path(directory) / "fake godot"
-            godot_bin.write_text(
-                "#!/usr/bin/env python3\nimport json, sys\nprint(json.dumps(sys.argv[1:]))\n",
-                encoding="utf-8",
-            )
-            godot_bin.chmod(0o755)
-            result = self.run_just("play", "--", "a b", "", "--help", godot_bin=godot_bin)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(result.stdout), ["--path", "game", "--", "a b", "", "--help"])
+            project = Path(directory)
+            godot_bin = self.prepare_play_project(project)
+            result = self.run_just("play", godot_bin=godot_bin, cwd=project)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Godot import left the script class cache missing or stale", result.stderr)
+            calls = (project / "calls.jsonl").read_text().splitlines()
+            self.assertEqual(len(calls), 1)
+            self.assertIn("--import", json.loads(calls[0]))
+
+    def test_play_passes_explicit_import_through(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            godot_bin = self.prepare_play_project(project)
+            result = self.run_just("play", "--import", godot_bin=godot_bin, cwd=project)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            calls = (project / "calls.jsonl").read_text().splitlines()
+            self.assertEqual([json.loads(line) for line in calls], [["--path", "game", "--import"]])

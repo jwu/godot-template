@@ -7,7 +7,7 @@ set working-directory := "../.."
 default:
     @exec just help lab
 
-[doc("启动指定的 Playtest 场景。")]
+[doc("启动指定的 Playtest 场景。脚本类缓存缺失或过期时先导入。")]
 [metadata("usage", "<scene> [ARGV]...")]
 [metadata("argument", "<scene>", "game/playtests/ 下的场景名，省略 _playtest.tscn。")]
 [metadata("argument", "[ARGV]...", "其余参数转发给 Godot。")]
@@ -21,6 +21,7 @@ playtest SCENE *ARGS:
         printf '找不到体验场景：%s\n' "$scene" >&2
         exit 1
     fi
+    python3 -B scripts/ensure_script_class_cache.py "$@"
     exec "${GODOT_BIN:-godot}" --path game "res://$scene" "$@"
 
 [doc("将两段录像或两张截图合成左旧右新的 PR 对比媒体，文件不超过 10 MB。需要 FFmpeg 和 ffprobe。")]

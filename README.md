@@ -31,6 +31,6 @@ Godot Template 是新游戏项目的 Godot 4.7 骨架，包含入口场景、gdU
 
 ## 体验测试（Playtest）
 
-把专项体验场景放在 [game/playtests/](game/playtests/)，命名为 `<场景名>_playtest.tscn`。用 `just lab playtest <场景名>` 启动，用 `just lab` 查看命令帮助。
+把专项体验场景放在 [game/playtests/](game/playtests/)，命名为 `<场景名>_playtest.tscn`。用 `just lab playtest <场景名>` 启动，用 `just lab` 查看命令帮助。`just play` 和 `just lab playtest` 会在脚本类缓存缺失或过期时先运行无窗口导入。
 
 工程术语和实现说明见 [文档索引](docs/index.md)。
