@@ -23,7 +23,7 @@ Godot Template 是新游戏项目的 Godot 4.7 骨架，包含入口场景、gdU
 
 ### Pi 开发模式
 
-在本仓的 Pi 会话单独发送 `/skill:lead` 即可开启。当前会话负责沟通、派发和验收。在 Herdr Core 中，调研、实现和检查可由子 Agent 异步执行。说「我去睡了」进入半托管，说「全托管」切换至全托管，说「我回来了」恢复交流。[lead](.agents/skills/lead/SKILL.md) · [子 Agent 协作规范](specs/subagents.md)
+在本仓的 Pi 会话单独发送 `/skill:lead` 即可开启。当前会话负责沟通、派发和验收。在 Herdr Core 中，调研、实现和检查可由子 Agent 异步执行。说「我去睡了」进入半托管，说「全托管」切换至全托管，说「我回来了」恢复正常交流。要反复试玩和调整时，可说「快验」进入[快速验证交流](experimental/workflow-quick-play.md)，说「收口」结束。[lead](.agents/skills/lead/SKILL.md) · [子 Agent 协作规范](specs/subagents.md)
 
 ## 运行游戏
 

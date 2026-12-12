@@ -41,6 +41,7 @@
 
 ## 试验流程
 
+- [快速验证交流](experimental/workflow-quick-play.md)适用于需要在本地反复实现、试玩和调整的任务。
 - [同步 DWBonk 的通用设计](experimental/sync-dwbonk.md)用于审核 DWBonk 的 `main` 并适配骨架。
 
 新增试验时按[试验文档](specs/authoring.md#试验文档)书写。
