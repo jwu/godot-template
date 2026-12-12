@@ -3,6 +3,7 @@ name: coder
 description: 实现 Godot 代码改动，验证后交审
 tools: bash, read, write, edit, grep, find, ls, webfetch, subagent
 allowedAgents: scout
+models: magpie/group/workhorse
 thinking: high
 ---
 

@@ -2,6 +2,7 @@
 name: ticket
 description: 核对工程需求、拆解任务和起草工单
 tools: bash, read, write, grep, find, ls, thk_lv
+models: magpie/group/lead
 thinking: high
 thinkingLevels: high, xhigh
 ---

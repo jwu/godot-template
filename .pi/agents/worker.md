@@ -2,6 +2,7 @@
 name: worker
 description: 执行范围明确的检查、核对和文档改动
 tools: bash, read, write, edit, grep, find, ls
+models: magpie/group/grunt
 thinking: low
 ---
 

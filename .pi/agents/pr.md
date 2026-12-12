@@ -2,6 +2,7 @@
 name: pr
 description: 拟写 PR 并在获授权后创建或更新草稿
 tools: bash, read, grep, find, ls
+models: magpie/group/grunt
 thinking: low
 ---
 
